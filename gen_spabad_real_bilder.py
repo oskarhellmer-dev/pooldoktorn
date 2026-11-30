@@ -32,6 +32,8 @@ MAP = {
     "spabad-energiforbrukning":   ("comp_leather_cover.webp", 0.50),
     "cirkulationspump-spabad":    ("nordic_oval_duo.webp", 0.50),
     "spabad-lacker":              ("nordic_thermowood_deluxe.webp", 0.50),
+    "saltvatten-spabad":          ("nordic_family_electric.webp", 0.50),
+    "spabad-inomhus":             ("nordic_square.webp", 0.50),
 }
 
 def run():
