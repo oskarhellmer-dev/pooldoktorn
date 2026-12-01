@@ -1,122 +1,135 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Fallback deep-research brief nar Brave-API:t saknar krediter (402).
+"""Deep-research brief for pooldoktorn.se – Brave-fri fallback.
 
-Anvander DuckDuckGo HTML-endpointen (ingen nyckel kravs) for att:
-  1. Hamta SERP (titel, url, snippet).
-  2. Frage-mining via varianter (hur/varfor/vs/problem/basta/pris/kostar/vilken).
-  3. Hamta konkurrenternas h2/h3 fran topp-sidorna.
-Skriver markdown-brief pa stdout. Samma upplagg som research.py.
+Brave-API:t ger HTTP 402 (slut pa krediter). Den har varianten anvander:
+  1. DuckDuckGo HTML-SERP via r.jina.ai (renderad markdown) -> topp 10.
+  2. Google autocomplete (verkliga sokerfraser) -> fraga-mining.
+  3. Hamtar topp-konkurrenternas sidor direkt (curl) och plockar h2/h3.
+  4. Skriver en brief i markdown pa stdout.
+
+Anvandning:
+  python3 research_ddg.py "varstarta pool"
 """
-import sys, re, time, urllib.parse, urllib.request, html as htmllib
+import sys, re, json, time, urllib.parse, urllib.request, subprocess
 
-UA = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
-      "(KHTML, like Gecko) Chrome/124.0 Safari/537.36")
+UA = "Mozilla/5.0"
 
 
-def get(url, timeout=25):
+def curl(url, timeout=45):
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": UA,
-                                                   "Accept-Language": "sv-SE,sv;q=0.9,en;q=0.8"})
-        return urllib.request.urlopen(req, timeout=timeout).read().decode("utf-8", "replace")
+        out = subprocess.run(
+            ["curl", "-s", "-m", str(timeout), "-A", UA, url],
+            capture_output=True, timeout=timeout + 10)
+        return out.stdout.decode("utf-8", "replace")
     except Exception as e:
         return ""
 
 
-def clean(t):
-    t = re.sub(r"<[^>]+>", "", t)
-    t = htmllib.unescape(t)
-    return re.sub(r"\s+", " ", t).strip()
+def jina_get(target, timeout=50, tries=5):
+    """Hamta via r.jina.ai med retries (gratisnivan ar rate-limiterad -> 403)."""
+    url = "https://r.jina.ai/" + target
+    for i in range(tries):
+        md = curl(url, timeout)
+        if len(md) > 1500 and "403 Forbidden" not in md:
+            return md
+        time.sleep(6 + i * 4)
+    return ""
 
 
-def decode_ddg(u):
-    if u.startswith("//"):
-        u = "https:" + u
-    m = re.search(r"[?&]uddg=([^&]+)", u)
-    if m:
-        return urllib.parse.unquote(m.group(1))
-    return u
+def ddg_serp(q):
+    u = "https://html.duckduckgo.com/html/?q=" + urllib.parse.quote_plus(q) + "&kl=se"
+    md = jina_get(u)
+    # Resultat-rader: [Titel](https://duckduckgo.com/l/?uddg=<enc>...)  ... snippet
+    results = []
+    # hitta alla ddg-redirect-lankar med uddg
+    links = re.findall(r"\[([^\]]+)\]\((https://duckduckgo\.com/l/\?uddg=[^)\s]+)", md)
+    seen = set()
+    for title, link in links:
+        m = re.search(r"uddg=([^&\)]+)", link)
+        if not m:
+            continue
+        real = urllib.parse.unquote(m.group(1))
+        # hoppa ddg-interna + bilder
+        if "duckduckgo.com" in real or real in seen:
+            continue
+        # titel kan innehalla markdown fetstil
+        t = re.sub(r"\*+", "", title).strip()
+        if not t or t.lower().startswith("image"):
+            continue
+        seen.add(real)
+        results.append((t, real))
+    # snippets: raden efter varje lankblock (ren text utan markdown-lankar)
+    plain = re.sub(r"\[[^\]]*\]\([^)]*\)", "", md)
+    snips = [re.sub(r"\s+", " ", s).strip() for s in plain.split("\n")]
+    snips = [s for s in snips if len(s) > 60 and "duckduckgo" not in s.lower()]
+    return results, md
 
 
-def serp(q, n=10):
-    url = "https://html.duckduckgo.com/html/?q=" + urllib.parse.quote(q)
-    body = get(url)
-    out = []
-    # varje resultat: result__a (titel+lank) och result__snippet
-    for m in re.finditer(r'<a[^>]*class="result__a"[^>]*href="([^"]+)"[^>]*>(.*?)</a>', body, re.S):
-        href = decode_ddg(m.group(1))
-        title = clean(m.group(2))
-        if title and href.startswith("http"):
-            out.append({"title": title, "url": href, "desc": ""})
-    # snippets i samma ordning
-    snips = [clean(s) for s in re.findall(r'<a[^>]*class="result__snippet"[^>]*>(.*?)</a>', body, re.S)]
-    for i, s in enumerate(snips):
-        if i < len(out):
-            out[i]["desc"] = s
-    # fallback: vanliga ddg-lite-strukturen (result-link)
-    if not out:
-        for m in re.finditer(r'class="result-link"[^>]*href="([^"]+)"[^>]*>(.*?)</a>', body, re.S):
-            href = decode_ddg(m.group(1))
-            title = clean(m.group(2))
-            if title and href.startswith("http"):
-                out.append({"title": title, "url": href, "desc": ""})
-    # dedup pa url
-    seen, res = set(), []
-    for r in out:
-        if r["url"] not in seen:
-            seen.add(r["url"]); res.append(r)
-    return res[:n]
-
-
-def headings(html):
-    hs = re.findall(r"<h[23][^>]*>(.*?)</h[23]>", html, re.S | re.I)
-    out = []
-    for h in hs:
-        t = clean(h)
-        if 3 < len(t) < 120:
-            out.append(t)
-    return out[:18]
+def autocomplete(q):
+    u = ("https://suggestqueries.google.com/complete/search?client=firefox&hl=sv&gl=se&q="
+         + urllib.parse.quote_plus(q))
+    raw = curl(u, 20)
+    try:
+        data = json.loads(raw)
+        return data[1]
+    except Exception:
+        return []
 
 
 def questions(q):
-    forms = ["hur {0}", "varför {0}", "{0} vs", "{0} problem", "bästa {0}", "{0} pris", "{0} kostar", "vilken {0}"]
-    seen, out = set(), []
-    for f in forms:
-        for res in serp(f.format(q), n=6):
-            t = res["title"]
-            if t and t not in seen:
-                seen.add(t); out.append(t)
-        time.sleep(1.0)
+    seeds = [q, f"hur {q}", f"varför {q}", f"{q} bästa", f"{q} pris", f"{q} kostar",
+             f"vilken {q}", f"{q} problem", f"{q} vs"]
+    out, seen = [], set()
+    for s in seeds:
+        for sug in autocomplete(s):
+            if sug not in seen:
+                seen.add(sug); out.append(sug)
+        time.sleep(0.3)
     return out
 
 
+def headings(url):
+    html = curl(url, 25)
+    if not html:
+        return []
+    hs = re.findall(r"<h[23][^>]*>(.*?)</h[23]>", html, re.S | re.I)
+    out = []
+    for h in hs:
+        t = re.sub(r"<[^>]+>", "", h)
+        t = re.sub(r"\s+", " ", t).strip()
+        if 3 < len(t) < 110:
+            out.append(t)
+    return out[:16]
+
+
 def brief(q):
-    print(f"# Research-brief (DDG-fallback): {q}\n")
-    res = serp(q, 10)
+    print(f"# Research-brief (DDG): {q}\n")
+    results, md = ddg_serp(q)
     print("## SERP topp 10\n")
-    for i, r in enumerate(res, 1):
-        print(f"{i}. **{r['title']}**")
-        print(f"   {r['url']}")
-        print(f"   _{r['desc']}_\n")
-    print("## Vanliga fragor (frage-mining)\n")
-    for t in questions(q)[:20]:
-        print(f"- {t}")
+    for i, (t, u) in enumerate(results[:10], 1):
+        print(f"{i}. **{t}**\n   {u}")
     print()
-    print("## Konkurrenternas rubriker (topp 5)\n")
-    for r in res[:5]:
-        body = get(r["url"])
-        if not body:
-            continue
-        hs = headings(body)
+    print("## Vanliga fragor (Google autocomplete)\n")
+    for s in questions(q)[:25]:
+        print(f"- {s}")
+    print()
+    print("## Konkurrenternas rubriker (topp ~4)\n")
+    n = 0
+    for t, u in results:
+        if n >= 4:
+            break
+        hs = headings(u)
         if hs:
-            print(f"### {r['title']} — {r['url']}\n")
+            n += 1
+            print(f"### {t}\n{u}\n")
             for h in hs:
                 print(f"- {h}")
             print()
-    print("\n## Gap-analys (FYLL I EFTER GENOMLASNING)")
+    print("\n## Gap-analys (FYLL I EFTER GENOMLASNING)\n")
 
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
         raise SystemExit("Ange ett sokord")
-    brief(sys.argv[1])
+    brief(" ".join(sys.argv[1:]))

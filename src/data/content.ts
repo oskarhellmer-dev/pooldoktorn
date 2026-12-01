@@ -16,6 +16,7 @@ import { EXTRA_BATCH6 } from './extra-batch6';
 import { EXTRA_BATCH7 } from './extra-batch7';
 import { EXTRA_BATCH8 } from './extra-batch8';
 import { EXTRA_BATCH9 } from './extra-batch9';
+import { EXTRA_BATCH10 } from './extra-batch10';
 
 export interface FaqItem { q: string; a: string }
 export interface Aff { title: string; text: string; cta: string; url: string; code?: string }
@@ -88,6 +89,24 @@ const RELATED_ADDITIONS: Record<string, string[]> = {
   'poolkemikalier': ['pooltillbehor'],
   'betongpool': ['naturpool', 'kompositpool'],
   'spabad-komplett-guide': ['locklyft-spabad', 'saltvatten-spabad', 'spabad-inomhus'],
+  // Batch 10 – säsong, felkoder, vattenproblem och köpguider in i internlänkningen
+  'gront-poolvatten': ['varstarta-pool', 'vinterstangning-pool'],
+  'chockklorering': ['varstarta-pool'],
+  'backspolning-pool': ['varstarta-pool', 'vinterstangning-pool'],
+  'grumligt-poolvatten': ['varstarta-pool'],
+  'spabad-felsokning': ['spabad-felkoder'],
+  'grumligt-vatten-spabad': ['gult-vatten-spabad'],
+  'gront-vatten-spabad': ['gult-vatten-spabad'],
+  'klor-spabad': ['gult-vatten-spabad', 'bromsalt-spabad'],
+  'brom-spabad': ['bromsalt-spabad'],
+  'spabad-vattenbalans': ['alkalinitet-spabad', 'gult-vatten-spabad'],
+  'vattenbyte-spabad': ['gult-vatten-spabad', 'bromsalt-spabad'],
+  'klorvarde-pool': ['redox-varde-pool'],
+  'smart-pool-automation': ['redox-varde-pool'],
+  'alkalinitet-pool': ['alkalinitet-spabad'],
+  'driftkostnad-pool': ['utomhuspool'],
+  'terasspool-och-ovanmarkspool': ['utomhuspool'],
+  'poolskydd': ['vinterstangning-pool'],
 };
 
 // Korslänkning spabad <-> befintlig spabad-köpguide
@@ -117,6 +136,7 @@ const all: Page[] = [
   ...(EXTRA_BATCH7 as unknown as Page[]),
   ...(EXTRA_BATCH8 as unknown as Page[]),
   ...(EXTRA_BATCH9 as unknown as Page[]),
+  ...(EXTRA_BATCH10 as unknown as Page[]),
 ].map((p: any) => ({ ...p, sections: normSections(p.sections), faq: normFaq(p.faq) }));
 
 export const pages: Page[] = all.map((p) => {
