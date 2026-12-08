@@ -17,6 +17,7 @@ import { EXTRA_BATCH7 } from './extra-batch7';
 import { EXTRA_BATCH8 } from './extra-batch8';
 import { EXTRA_BATCH9 } from './extra-batch9';
 import { EXTRA_BATCH10 } from './extra-batch10';
+import { EXTRA_BATCH11 } from './extra-batch11';
 
 export interface FaqItem { q: string; a: string }
 export interface Aff { title: string; text: string; cta: string; url: string; code?: string }
@@ -107,6 +108,16 @@ const RELATED_ADDITIONS: Record<string, string[]> = {
   'driftkostnad-pool': ['utomhuspool'],
   'terasspool-och-ovanmarkspool': ['utomhuspool'],
   'poolskydd': ['vinterstangning-pool'],
+  // Batch 11 – poolmaterial/prisvärda pooltyper, poolrengöring, träpool,
+  // spabad-teststickor och markskydd in i internlänkningen.
+  'kompositpool': ['plastpool', 'rostfri-pool'],
+  'vattentester-pool': ['teststickor-spabad'],
+  'ph-spabad': ['teststickor-spabad'],
+  'basta-poolrengoraren': ['poolrengoring'],
+  'thermoblock-pool': ['trapool', 'rostfri-pool'],
+  'liner-till-poolen': ['trapool'],
+  'rund-pool': ['billig-pool', 'uppblasbar-pool'],
+  'pool-i-tradack': ['markskydd-pool'],
 };
 
 // Korslänkning spabad <-> befintlig spabad-köpguide
@@ -137,6 +148,7 @@ const all: Page[] = [
   ...(EXTRA_BATCH8 as unknown as Page[]),
   ...(EXTRA_BATCH9 as unknown as Page[]),
   ...(EXTRA_BATCH10 as unknown as Page[]),
+  ...(EXTRA_BATCH11 as unknown as Page[]),
 ].map((p: any) => ({ ...p, sections: normSections(p.sections), faq: normFaq(p.faq) }));
 
 export const pages: Page[] = all.map((p) => {
