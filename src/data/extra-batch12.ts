@@ -219,7 +219,7 @@ export const EXTRA_BATCH12 = [
         + '<li><strong>Poolsarg</strong> – den bredare sargen runt poolen som du kan gå och sitta på.</li>'
         + '<li><strong>Poolsten</strong> – ett samlingsnamn för stenbeläggningen runt poolen, ofta granit eller granitkeramik.</li>'
         + '</ul>'
-        + '<p>Funktionen är densamma: att skydda poolens kant, leda bort vatten och ge en säker yta att röra sig på. Jämför med <a href="/kopguider/poolsarg/">poolsarg</a> och <a href="/guider/pool-i-tradack/">trädäck</a> som alternativ kring poolen.</p>'],
+        + '<p>Funktionen är densamma: att skydda poolens kant, leda bort vatten och ge en säker yta att röra sig på. Jämför med <a href="/guider/poolsarg/">poolsarg</a> och <a href="/guider/pool-i-tradack/">trädäck</a> som alternativ kring poolen.</p>'],
       ['Material – granit, keramik och betong',
         '<p>Materialet avgör utseende, pris, tålighet och halksäkerhet:</p>'
         + '<ul>'
@@ -473,7 +473,7 @@ export const EXTRA_BATCH12 = [
         + '<li><strong>Skyddsöverdrag (täckjacka)</strong> – ett yttre skydd som läggs över locket för att skydda det mot UV, smuts och väta.</li>'
         + '<li><strong>Vinteröverdrag</strong> – kraftigare skydd för vinterförvaring eller extra isolering i kyla.</li>'
         + '</ul>'
-        + '<p>Många kombinerar ett isolerat lock med en täckjacka ovanpå. Jämför också med <a href="/spabad/locklyft-spabad/">locklyft</a>, som gör det enklare att lyfta av locket.</p>'],
+        + '<p>Många kombinerar ett isolerat lock med en täckjacka ovanpå. Jämför också med <a href="/kopguider/locklyft-spabad/">locklyft</a>, som gör det enklare att lyfta av locket.</p>'],
       ['Mått – mät badet noga',
         '<p>Överdrag finns i standardmått men måste passa badets form. Vanliga fyrkantiga storlekar är bland annat <strong>200x200 cm, 220x220 cm och 230x230 cm</strong>, och det finns även runda överdrag för runda bad. Ett överdrag som är för litet lämnar kanter öppna där värme läcker ut.</p>'
         + '<p>Mät badets yttermått inklusive eventuell kant, och kontrollera om badet är fyrkantigt, rektangulärt eller runt. Måttbeställda överdrag ger bäst passform, särskilt på bad med trappa eller ovanlig form.</p>'],
