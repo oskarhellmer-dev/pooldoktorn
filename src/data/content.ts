@@ -18,6 +18,7 @@ import { EXTRA_BATCH8 } from './extra-batch8';
 import { EXTRA_BATCH9 } from './extra-batch9';
 import { EXTRA_BATCH10 } from './extra-batch10';
 import { EXTRA_BATCH11 } from './extra-batch11';
+import { EXTRA_BATCH12 } from './extra-batch12';
 
 export interface FaqItem { q: string; a: string }
 export interface Aff { title: string; text: string; cta: string; url: string; code?: string }
@@ -54,7 +55,7 @@ const RELATED_ADDITIONS: Record<string, string[]> = {
   // Batch 2 – köpguider & guider in i internlänkningen
   'poolpump': ['cirkulationspump-pool', 'sandfilterpump', 'poolfilter-guide', 'solfangare-pool', 'forangare-varmepump', 'poolslang', 'poolvarmepump-bypass'],
   'glasfiberpool': ['poolliner', 'betongpool', 'thermoblock-pool', 'kompositpool'],
-  'barnpool': ['poolstege'],
+  'barnpool': ['poolstege', 'badleksaker-pool'],
   // Batch 3 – köpguider & guider in i internlänkningen
   'spabad-vattenbalans': ['grumligt-vatten-spabad', 'spabad-barn', 'ph-spabad', 'klor-spabad', 'brom-spabad', 'cyanursyra-spabad', 'skummande-spabad', 'aktivt-syre-spabad'],
   'att-kopa-pool': ['poolpaket', 'poolsarg', 'tjallendens-pool', 'inomhuspool'],
@@ -73,7 +74,7 @@ const RELATED_ADDITIONS: Record<string, string[]> = {
   'spabad-energiforbrukning': ['elanslutning-spabad'],
   // Batch 7 – spabad-vård + poolskydd/säkerhet in i internlänkningen
   'spabad-felsokning': ['cirkulationspump-spabad', 'spabad-lacker'],
-  'spabad-vinter': ['spabad-lacker'],
+  'spabad-vinter': ['spabad-lacker', 'overdrag-spabad'],
   'bubbelplast-pool': ['pooloverdrag', 'lamelltacke-pool', 'poolkupol', 'rund-pool'],
   'klor-spabad': ['aktivt-syre-spabad'],
   // Batch 8 – poolvärme, vattenvård och pooltyper in i internlänkningen
@@ -81,15 +82,15 @@ const RELATED_ADDITIONS: Record<string, string[]> = {
   'saltvattenpool': ['poolsalt', 'saltklorinator', 'saltvatten-spabad'],
   'pooloverdrag': ['lamelltacke-pool', 'poolkupol'],
   'pooltak': ['poolkupol', 'lamelltacke-pool'],
-  'stalvagsspool': ['thermoblock-pool', 'betongpool', 'rund-pool'],
+  'stalvagsspool': ['thermoblock-pool', 'betongpool', 'rund-pool', 'stalram-pool', 'poolsten-kantsten'],
   'liten-pool': ['rund-pool'],
-  'terasspool-och-ovanmarkspool': ['rund-pool', 'pool-i-tradack'],
+  'terasspool-och-ovanmarkspool': ['rund-pool', 'pool-i-tradack', 'stalram-pool', 'poolsten-kantsten'],
   // Batch 9 – pooltillbehör, spabad-tillbehör/insida, saltvatten, batterisug,
   // naturpool, pool i trädäck och kompositpooler in i internlänkningen.
-  'pooldammsugare': ['batteridriven-pooldammsugare'],
+  'pooldammsugare': ['batteridriven-pooldammsugare', 'poolborste'],
   'poolkemikalier': ['pooltillbehor'],
   'betongpool': ['naturpool', 'kompositpool'],
-  'spabad-komplett-guide': ['locklyft-spabad', 'saltvatten-spabad', 'spabad-inomhus'],
+  'spabad-komplett-guide': ['locklyft-spabad', 'saltvatten-spabad', 'spabad-inomhus', 'rostfritt-spabad', 'overdrag-spabad'],
   // Batch 10 – säsong, felkoder, vattenproblem och köpguider in i internlänkningen
   'gront-poolvatten': ['varstarta-pool', 'vinterstangning-pool'],
   'chockklorering': ['varstarta-pool'],
@@ -106,7 +107,6 @@ const RELATED_ADDITIONS: Record<string, string[]> = {
   'smart-pool-automation': ['redox-varde-pool'],
   'alkalinitet-pool': ['alkalinitet-spabad'],
   'driftkostnad-pool': ['utomhuspool'],
-  'terasspool-och-ovanmarkspool': ['utomhuspool'],
   'poolskydd': ['vinterstangning-pool'],
   // Batch 11 – poolmaterial/prisvärda pooltyper, poolrengöring, träpool,
   // spabad-teststickor och markskydd in i internlänkningen.
@@ -115,9 +115,18 @@ const RELATED_ADDITIONS: Record<string, string[]> = {
   'ph-spabad': ['teststickor-spabad'],
   'basta-poolrengoraren': ['poolrengoring'],
   'thermoblock-pool': ['trapool', 'rostfri-pool'],
-  'liner-till-poolen': ['trapool'],
+  'liner-till-poolen': ['trapool', 'laga-pool-liner'],
   'rund-pool': ['billig-pool', 'uppblasbar-pool'],
   'pool-i-tradack': ['markskydd-pool'],
+  // Batch 12 – köpguider inför säsongen (spabad, stålramspool, poolkant,
+  // poolborste, badleksaker, linerlagning, spabadöverdrag) in i länkningen.
+  'basta-spabad': ['spabad-kampanj', 'rostfritt-spabad', 'overdrag-spabad'],
+  'spabad-uppblasbart': ['overdrag-spabad', 'spabad-kampanj'],
+  'uppblasbar-pool': ['badleksaker-pool', 'stalram-pool'],
+  'poolrengoring': ['poolborste', 'laga-pool-liner'],
+  'poolliner': ['laga-pool-liner', 'poolsten-kantsten'],
+  'poolsarg': ['poolsten-kantsten'],
+  'rostfri-pool': ['rostfritt-spabad'],
 };
 
 // Korslänkning spabad <-> befintlig spabad-köpguide
@@ -149,6 +158,7 @@ const all: Page[] = [
   ...(EXTRA_BATCH9 as unknown as Page[]),
   ...(EXTRA_BATCH10 as unknown as Page[]),
   ...(EXTRA_BATCH11 as unknown as Page[]),
+  ...(EXTRA_BATCH12 as unknown as Page[]),
 ].map((p: any) => ({ ...p, sections: normSections(p.sections), faq: normFaq(p.faq) }));
 
 export const pages: Page[] = all.map((p) => {
